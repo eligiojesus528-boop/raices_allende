@@ -1,0 +1,134 @@
+{% extends "principal/base.html" %}
+{% block titulo %}Lugares Turísticos | Raíces Allende{% endblock %}
+
+{% block contenido %}
+
+<h2>Lugares Turísticos de Villa de Allende</h2>
+
+<!-- BARRA DE BÚSQUEDA -->
+<form method="GET" style="margin-bottom:30px;">
+    <input type="text" name="buscar" placeholder="Busca el nombre del lugar…" value="{{ request.GET.buscar }}" style="width:70%; padding:10px; border-radius:8px; border:solid 1px #2E7D32;">
+    <button type="submit" style="padding:10px 16px; background:#2E7D32; color:white; border:none; border-radius:8px;">Buscar</button>
+</form>
+
+<div class="tarjetas">
+    {% for item in elementos %}
+    <article class="tarjeta">
+        {% if item.imagen %}
+        <img src="{{ item.imagen.url }}" alt="{{ item.nombre }}" class="imagen-tarjeta">
+        {% endif %}
+        <h3>{{ item.nombre }}</h3>
+        <p>{{ item.descripcion|linebreaksbr }}</p>
+        
+        <!-- Ubicación real consultada en Google Maps según el lugar y la comunidad registrados -->
+        {% with comunidad=item.ubicacion|default:item.nombre %}
+        <section class="mapa-lugar" aria-label="Mapa de {{ item.nombre }}">
+            <h4>📍 Ubicación en Google Maps</h4>
+            <p class="texto-ubicacion">{{ comunidad }}, Villa de Allende, Estado de México</p>
+            <button type="button" class="boton-mapa iniciar-recorrido" aria-expanded="false">✈️ Iniciar recorrido hasta este lugar</button>
+            <div class="animacion-vuelo" aria-hidden="true">
+                <div class="cielo-vuelo"><span class="nube nube-uno">☁</span><span class="nube nube-dos">☁</span>
+                    <span class="ruta-punteada"></span><span class="avion-vuelo">✈</span><span class="destino-vuelo">📍</span>
+                </div>
+                <p class="texto-vuelo">Preparando tu recorrido hacia {{ item.nombre }}…</p>
+            </div>
+            <div class="resultado-recorrido" hidden>
+                <p class="texto-ubicacion">Llegaste al destino: {{ comunidad }}, Villa de Allende, Estado de México</p>
+                <div class="mapa-marco">
+                    <iframe title="Mapa de {{ item.nombre }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                        src="https://www.google.com/maps?q={{ comunidad|urlencode }},%20Villa%20de%20Allende,%20Estado%20de%20Mexico&output=embed"
+                        allowfullscreen></iframe>
+                </div>
+                <a class="boton-mapa" href="https://www.google.com/maps/dir/?api=1&destination={{ comunidad|urlencode }},%20Villa%20de%20Allende,%20Estado%20de%20Mexico" target="_blank" rel="noopener noreferrer">🧭 Ver ruta real en Google Maps</a>
+                <p class="aviso-mapa">El mapa se abre con el destino buscado en Google Maps. Comprueba que el marcador corresponda al sitio exacto antes de iniciar el viaje.</p>
+            </div>
+        </section>
+        {% endwith %}
+
+        {% if item.video %}
+        <p><a class="boton-mapa" href="{{ item.video }}" target="_blank" rel="noopener noreferrer">▶️ Ver video del lugar</a></p>
+        {% endif %}
+
+        <!-- BOTÓN VER GALERÍA (mantiene la búsqueda) -->
+        <a href="?id_lugar={{ item.id }}&buscar={{ request.GET.buscar }}" style="display:inline-block; margin-top:10px; padding:8px 15px; background-color:#2E7D32; color:white; border-radius:6px; text-decoration:none;">
+            🖼️ Ver galería
+        </a>
+
+        <!-- FORMULARIO DE RESEÑAS -->
+        <div style="margin-top:25px; padding:18px; background:#f1f8e9; border-radius:14px;">
+            <h4>✍️ Agrega tu reseña y califica ⭐</h4>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="id_elemento" value="{{ item.id }}">
+
+                <label>Tu nombre:</label>
+                <input type="text" name="nombre" required style="width:100%; padding:9px; margin:7px 0; border-radius:7px; border:1px solid #81c784;">
+
+                <label>Tu correo electrónico:</label>
+                <input type="email" name="correo" required style="width:100%; padding:9px; margin:7px 0; border-radius:7px; border:1px solid #81c784;">
+
+                <label>Tu calificación:</label>
+                <select name="calificacion" required style="width:100%; padding:9px; margin:7px 0; border-radius:7px; border:1px solid #81c784;">
+                    <option value="1">⭐</option>
+                    <option value="2">⭐⭐</option>
+                    <option value="3">⭐⭐⭐</option>
+                    <option value="4">⭐⭐⭐⭐</option>
+                    <option value="5">⭐⭐⭐⭐⭐</option>
+                </select>
+
+                <label>Escribe tu reseña:</label>
+                <textarea name="resena_texto" rows="4" required style="width:100%; padding:9px; margin:7px 0; border-radius:7px; border:1px solid #81c784;"></textarea>
+
+                <button type="submit" style="background:#388e3c; color:white; padding:11px 18px; border:none; border-radius:9px;">Enviar mi reseña</button>
+            </form>
+        </div>
+    </article>
+    {% empty %}
+    <p>No hay registros de lugares todavía.</p>
+    {% endfor %}
+</div>
+
+<!-- GALERÍA DE IMÁGENES -->
+<div style="margin-top: 40px;">
+    {% if id_lugar %}
+        <h3>Galería de este lugar</h3>
+        <p><a href="/lugares/?buscar={{ request.GET.buscar }}">← Volver a ver todos los lugares</a></p>
+    {% else %}
+        <h3>Galería general de lugares</h3>
+    {% endif %}
+    <div class="tarjetas">
+        {% for foto in galeria_seccion %}
+        <div class="tarjeta">
+            <img src="{{ foto.imagen.url }}" alt="{{ foto.titulo }}" class="imagen-tarjeta foto-galeria" onclick="abrirVisor(this.src, this)">
+            {% if foto.titulo %}<p>{{ foto.titulo }}</p>{% endif %}
+        </div>
+        {% empty %}
+        <p>No hay fotos en la galería para este lugar todavía.</p>
+        {% endfor %}
+    </div>
+</div>
+<script>
+// Recorrido visual en avión: al terminar, muestra el mapa real de Google Maps.
+document.querySelectorAll('.iniciar-recorrido').forEach(function(boton) {
+  boton.addEventListener('click', function() {
+    const mapa = boton.closest('.mapa-lugar');
+    if (!mapa || boton.dataset.iniciado === 'si') return;
+    boton.dataset.iniciado = 'si';
+    boton.disabled = true;
+    boton.textContent = '✈️ El avión está en camino…';
+    boton.setAttribute('aria-expanded', 'true');
+    const animacion = mapa.querySelector('.animacion-vuelo');
+    const resultado = mapa.querySelector('.resultado-recorrido');
+    animacion.classList.add('vuelo-activo');
+    window.setTimeout(function() {
+      animacion.classList.remove('vuelo-activo');
+      animacion.classList.add('vuelo-completado');
+      animacion.querySelector('.texto-vuelo').textContent = '¡Recorrido terminado! Aquí está el mapa del destino.';
+      resultado.hidden = false;
+      boton.textContent = '✓ Recorrido completado';
+      resultado.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    }, 3400);
+  });
+});
+</script>
+{% endblock %}

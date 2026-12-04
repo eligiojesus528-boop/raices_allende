@@ -1,0 +1,19 @@
+MEJORAS AGREGADAS A RAÍCES ALLENDE
+
+1. En Lugares Turísticos, cada ficha muestra un mapa incrustado de Google Maps basado en la comunidad/ubicación registrada y el municipio de Villa de Allende, Estado de México.
+2. Cada ficha incluye un botón para abrir Google Maps y consultar la ruta.
+3. Se añadió el asistente flotante Leo, con apariencia de leopardo, respuestas automáticas y accesos rápidos sobre lugares, mapas y mariposa monarca.
+4. Se conservaron la base de datos, las páginas, imágenes, galerías y demás contenido del proyecto original.
+
+IMPORTANTE SOBRE LA UBICACIÓN:
+El mapa consulta Google Maps usando el texto guardado en el campo de ubicación de cada lugar. Google puede mostrar resultados aproximados si el nombre es ambiguo. Antes de publicar, comprueba en el panel /admin/ que cada lugar tenga el nombre correcto de su comunidad y confirma el punto exacto en Google Maps.
+
+IMPORTANTE SOBRE EL ASISTENTE:
+Leo es una primera versión local con respuestas automáticas programadas; no se conecta a un modelo generativo externo ni necesita una API key. Para que sea una IA generativa real que responda preguntas abiertas, habría que configurar un proveedor de IA y una clave privada del lado del servidor.
+
+EJECUCIÓN LOCAL (Windows):
+1. Descomprime la carpeta.
+2. Abre PowerShell dentro de la carpeta que contiene manage.py.
+3. Instala dependencias: python -m pip install -r requirements.txt
+4. Ejecuta: python manage.py runserver
+5. Abre http://127.0.0.1:8000/lugares/

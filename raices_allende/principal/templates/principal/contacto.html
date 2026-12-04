@@ -1,0 +1,105 @@
+{% extends "principal/base.html" %}
+{% block titulo %}Contacto | Raíces Allende{% endblock %}
+
+{% block contenido %}
+<style>
+.formulario-contacto{
+    max-width: 500px;
+    margin: 30px auto;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.15);
+    box-sizing: border-box;
+}
+.formulario-contacto label{
+    display:block;
+    margin:12px 0 5px;
+    color:#2f6635;
+    font-weight:bold;
+}
+.formulario-contacto input,
+.formulario-contacto textarea{
+    width:100%;
+    padding:12px;
+    border: solid 2px #a5d6a7;
+    border-radius:8px;
+    box-sizing: border-box;
+}
+.formulario-contacto button{
+    margin-top:18px;
+    background-color:#388e3c;
+    color:white;
+    padding:13px 25px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+}
+.formulario-contacto button:hover{
+    background-color:#2e7d32;
+}
+</style>
+
+<section id="contacto">
+<h2>Contacto</h2>
+
+<p><strong>¡Bienvenido al apartado de contacto de Raíces Allende!</strong></p>
+
+<p>Villa de Allende es un municipio lleno de historia, tradiciones y naturaleza, ubicado en el corazón del Estado de México. Un lugar donde las raíces y la cultura de nuestro pueblo se mantienen vivas a través de nuestras costumbres, artesanías y gente amable.</p>
+
+<p>Te invitamos a que te pongas en contacto con nosotros para resolver tus dudas, solicitar información sobre los atractivos turísticos, conocer más sobre nuestras artesanías, proponer colaboraciones o compartir tus experiencias al visitar nuestra hermosa comunidad. Estaremos muy felices de leerte y poder brindarte toda la orientación que necesites para disfrutar al máximo tu visita a Villa de Allende.</p>
+
+<div class="formulario-contacto">
+    <h3>📩 Escríbenos un mensaje</h3>
+    <form onsubmit="enviarWhatsApp(event)">
+        <label>Nombre completo:</label>
+        <input type="text" id="nombre" placeholder="Escribe tu nombre" required>
+
+        <label>Correo electrónico:</label>
+        <input type="email" id="correo" placeholder="tu_correo@gmail.com" required>
+
+        <label>Asunto:</label>
+        <input type="text" id="asunto" placeholder="¿En qué podemos ayudarte?">
+
+        <label>Mensaje:</label>
+        <textarea id="mensaje" rows="5" placeholder="Escribe aquí tu mensaje..." required></textarea>
+
+        <button type="submit">Enviar mensaje por WhatsApp</button>
+    </form>
+</div>
+
+<h3>📌 Datos oficiales de contacto</h3>
+<p><strong>📍 Dirección:</strong> Palacio Municipal, Centro, Villa de Allende, Estado de México, C.P. 51200</p>
+
+<p><strong>📞 Teléfono:</strong> (726) 131 3242</p>
+
+<p><strong>📧 Correo:</strong> contacto@raicesallende.com</p>
+
+<p><strong>🗺️ Ubicación:</strong> 
+<a href="https://www.google.com/maps/search/?api=1&query=Villa+de+Allende+Estado+de+Mexico" target="_blank" class="boton">Ver en el mapa</a>
+</p>
+
+<p>💛 ¡Te esperamos con los brazos abiertos para que conozcas todo lo maravilloso que tiene nuestro municipio!</p>
+
+<a href="{% url 'principal:inicio' %}" class="boton">← Volver al inicio</a>
+</section>
+
+<script>
+function enviarWhatsApp(event){
+    event.preventDefault();
+    let nombre = document.getElementById('nombre').value;
+    let correo = document.getElementById('correo').value;
+    let asunto = document.getElementById('asunto').value;
+    let mensaje = document.getElementById('mensaje').value;
+
+    let texto = "📩 NUEVO MENSAJE DESDE RAÍCES ALLENDE%0A%0A";
+    texto += "👤 Nombre: " + nombre + "%0A";
+    texto += "📧 Correo: " + correo + "%0A";
+    texto += "📌 Asunto: " + asunto + "%0A";
+    texto += "💬 Mensaje: " + mensaje;
+
+    let numeroWhatsApp = "5217261313242";
+    window.open("https://web.whatsapp.com/send?phone="+numeroWhatsApp+"&text="+encodeURIComponent(texto));
+}
+</script>
+{% endblock %}

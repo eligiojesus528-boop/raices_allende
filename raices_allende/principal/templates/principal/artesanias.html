@@ -1,0 +1,74 @@
+{% extends "principal/base.html" %}
+{% block titulo %}Artesanías | Raíces Allende{% endblock %}
+
+{% block contenido %}
+
+<h2>Artesanías de Villa de Allende</h2>
+
+<div class="tarjetas">
+    {% for item in elementos %}
+    <article class="tarjeta">
+        {% if item.imagen %}
+        <img src="{{ item.imagen.url }}" alt="{{ item.nombre }}" class="imagen-tarjeta">
+        {% endif %}
+        <h3>{{ item.nombre }}</h3>
+        <p>{{ item.descripcion|linebreaksbr }}</p>
+        <!-- BOTÓN VER GALERÍA -->
+        <a href="?id_elemento={{ item.id }}" style="display:inline-block; margin-top:10px; padding:8px 15px; background-color:#2E7D32; color:white; border-radius:6px; text-decoration:none;">
+            🖼️ Ver galería
+        </a>
+
+        <!-- ✅ FORMULARIO DE RESEÑAS -->
+        <div style="margin-top:25px; padding:18px; background:#f1f8e9; border-radius:14px;">
+            <h4>✍️ Agrega tu reseña y califica ⭐</h4>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="id_elemento" value="{{ item.id }}">
+
+                <label>Tu nombre:</label>
+                <input type="text" name="nombre" required style="width:100%; padding:9px; margin:7px 0; border-radius:7px; border:1px solid #81c784;">
+
+                <label>Tu correo electrónico:</label>
+                <input type="email" name="correo" required style="width:100%; padding:9px; margin:7px 0; border-radius:7px; border:1px solid #81c784;">
+
+                <label>Tu calificación:</label>
+                <select name="calificacion" required style="width:100%; padding:9px; margin:7px 0; border-radius:7px; border:1px solid #81c784;">
+                    <option value="1">⭐</option>
+                    <option value="2">⭐⭐</option>
+                    <option value="3">⭐⭐⭐</option>
+                    <option value="4">⭐⭐⭐⭐</option>
+                    <option value="5">⭐⭐⭐⭐⭐</option>
+                </select>
+
+                <label>Escribe tu reseña:</label>
+                <textarea name="resena_texto" rows="4" required style="width:100%; padding:9px; margin:7px 0; border-radius:7px; border:1px solid #81c784;"></textarea>
+
+                <button type="submit" style="background:#388e3c; color:white; padding:11px 18px; border:none; border-radius:9px;">Enviar mi reseña</button>
+            </form>
+        </div>
+    </article>
+    {% empty %}
+    <p>No hay registros todavía.</p>
+    {% endfor %}
+</div>
+
+<!-- GALERÍA DE IMÁGENES -->
+<div style="margin-top: 40px;">
+    {% if id_elemento %}
+        <h3>Galería de esta artesanía</h3>
+        <p><a href="./">← Volver a ver todos</a></p>
+    {% else %}
+        <h3>Galería general</h3>
+    {% endif %}
+    <div class="tarjetas">
+        {% for foto in galeria_seccion %}
+        <div class="tarjeta">
+            <img src="{{ foto.imagen.url }}" alt="{{ foto.titulo }}" class="imagen-tarjeta foto-galeria" onclick="abrirVisor(this.src, this)">
+            {% if foto.titulo %}<p>{{ foto.titulo }}</p>{% endif %}
+        </div>
+        {% empty %}
+        <p>No hay fotos en la galería para este elemento todavía.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block titulo %}Raíces Allende{% endblock %}</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+</head>
+<body>
+
+<header>
+  <h1>Raíces Allende</h1>
+  <p>Villa de Allende, cultura y tradición</p>
+  <nav>
+    <a href="{% url 'principal:inicio' %}#inicio">Inicio</a>
+    <a href="{% url 'principal:inicio' %}#historia">Historia</a>
+    <a href="{% url 'principal:inicio' %}#tradiciones">Tradiciones</a>
+    <a href="{% url 'principal:inicio' %}#lugares">Lugares</a>
+    <a href="{% url 'principal:inicio' %}#gastronomia">Gastronomía</a>
+    <a href="{% url 'principal:inicio' %}#artesanias">Artesanías</a>
+    <a href="{% url 'principal:contacto' %}">Contacto</a>
+    <a href="/admin/">Admin</a>
+  </nav>
+</header>
+
+<main>
+  {% block contenido %}{% endblock %}
+</main>
+
+<footer>
+  <p>Raíces Allende - Cultura y tradición</p>
+</footer>
+
+<!-- VISOR DE IMÁGENES EN PANTALLA COMPLETA -->
+
+
+<div class="visor-imagenes" id="visor">
+    <span class="cerrar-visor" onclick="cerrarVisor()">&times;</span>
+    <a class="anterior-img" onclick="imagenAnterior()">&#10094;</a>
+    <img id="imagen-grande" src="" alt="">
+    <a class="siguiente-img" onclick="imagenSiguiente()">&#10095;</a>
+    <div class="contador-img" id="contador-img"></div>
+</div>
+
+<script>
+let listaImagenes = [];
+let indiceActual = 0;
+
+function abrirVisor(imagenUrl, elemento) {
+    listaImagenes = [];
+    const todasLasFotos = document.querySelectorAll('.foto-galeria');
+    todasLasFotos.forEach((img, index) => {
+        listaImagenes.push(img.src);
+        if (img.src === imagenUrl) {
+            indiceActual = index;
+        }
+    });
+    mostrarImagen();
+    document.getElementById('visor').classList.add('activo');
+    document.body.style.overflow = 'hidden';
+}
+
+function cerrarVisor() {
+    document.getElementById('visor').classList.remove('activo');
+    document.body.style.overflow = 'auto';
+}
+
+function mostrarImagen() {
+    document.getElementById('imagen-grande').src = listaImagenes[indiceActual];
+    document.getElementById('contador-img').textContent = (indiceActual + 1) + ' / ' + listaImagenes.length;
+}
+
+function imagenAnterior() {
+    indiceActual = (indiceActual - 1 + listaImagenes.length) % listaImagenes.length;
+    mostrarImagen();
+}
+
+function imagenSiguiente() {
+    indiceActual = (indiceActual + 1) % listaImagenes.length;
+    mostrarImagen();
+}
+
+document.addEventListener('keydown', function(e) {
+    if (document.getElementById('visor').classList.contains('activo')) {
+        if (e.key === 'Escape') cerrarVisor();
+        if (e.key === 'ArrowLeft') imagenAnterior();
+        if (e.key === 'ArrowRight') imagenSiguiente();
+    }
+});
+</script>
+
+<!-- Asistente turístico con mascota de leopardo -->
+<div class="asistente-turistico" id="asistente-turistico">
+  <button class="asistente-lanzador" id="abrir-asistente" type="button" aria-label="Abrir asistente turístico Leopardo" aria-expanded="false">
+    <span class="leopardo-avatar" aria-hidden="true">
+      <svg viewBox="0 0 100 100" role="img" aria-label="Carita de leopardo">
+        <path d="M18 34 10 12 34 22Q50 13 66 22L90 12 82 36Q91 53 80 72Q67 91 50 91Q30 91 18 72Q8 54 18 34Z" fill="#d99a42" stroke="#53351d" stroke-width="3"/>
+        <path d="M20 42Q28 30 40 40L36 56Q25 60 20 49ZM60 40Q72 30 80 42L80 49Q73 60 64 56Z" fill="#f7e5b9"/>
+        <path d="M34 47Q40 42 44 48M56 48Q62 42 68 47" fill="none" stroke="#392719" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="50" cy="62" rx="13" ry="9" fill="#f5d7a0"/><path d="M45 59Q50 55 55 59L50 64Z" fill="#392719"/><path d="M50 64Q47 70 42 67M50 64Q53 70 58 67" fill="none" stroke="#392719" stroke-width="2" stroke-linecap="round"/>
+        <g fill="#53351d"><circle cx="27" cy="33" r="3"/><circle cx="38" cy="28" r="2.5"/><circle cx="62" cy="28" r="2.5"/><circle cx="73" cy="34" r="3"/><circle cx="22" cy="61" r="3"/><circle cx="30" cy="76" r="3"/><circle cx="42" cy="82" r="2.5"/><circle cx="58" cy="82" r="2.5"/><circle cx="70" cy="76" r="3"/><circle cx="78" cy="61" r="3"/></g>
+      </svg>
+    </span>
+    <span class="asistente-lanzador-texto">¿Te ayudo a explorar?</span>
+  </button>
+  <section class="asistente-panel" id="panel-asistente" hidden aria-label="Asistente turístico">
+    <header class="asistente-cabecera"><span class="leopardo-mini">🐆</span><div><strong>Leo, guía de Raíces Allende</strong><small>Asistente turístico virtual</small></div><button type="button" id="cerrar-asistente" aria-label="Cerrar asistente">×</button></header>
+    <div class="asistente-mensajes" id="asistente-mensajes" aria-live="polite"><p class="mensaje-leo">¡Hola! 🐆 Soy Leo. Puedo ayudarte a encontrar lugares, abrir sus mapas y conocer qué ofrece Villa de Allende. ¿Qué te gustaría visitar?</p></div>
+    <div class="asistente-sugerencias"><button type="button" data-pregunta="lugares">📍 Lugares turísticos</button><button type="button" data-pregunta="mapa">🗺️ Cómo usar el mapa</button><button type="button" data-pregunta="monarca">🦋 Mariposa monarca</button></div>
+    <form id="form-asistente" class="asistente-form"><input id="entrada-asistente" type="text" placeholder="Pregunta sobre Villa de Allende…" aria-label="Escribe tu pregunta" autocomplete="off" required><button type="submit" aria-label="Enviar pregunta">➤</button></form>
+    <small class="asistente-nota">Guía automática con respuestas locales; no requiere cuenta.</small>
+  </section>
+</div>
+<script>
+(function(){
+ const panel=document.getElementById('panel-asistente'), abrir=document.getElementById('abrir-asistente'), cerrar=document.getElementById('cerrar-asistente'), mensajes=document.getElementById('asistente-mensajes'), formulario=document.getElementById('form-asistente'), entrada=document.getElementById('entrada-asistente');
+ if(!panel||!abrir)return;
+ function mostrar(){panel.hidden=false;abrir.setAttribute('aria-expanded','true');entrada.focus();}
+ function ocultar(){panel.hidden=true;abrir.setAttribute('aria-expanded','false');}
+ abrir.addEventListener('click',()=>panel.hidden?mostrar():ocultar()); cerrar.addEventListener('click',ocultar);
+ function agregar(texto,clase){const p=document.createElement('p');p.className=clase;p.textContent=texto;mensajes.appendChild(p);mensajes.scrollTop=mensajes.scrollHeight;}
+ function responder(pregunta){const q=pregunta.toLowerCase();let r;
+  if(q.includes('mapa')||q.includes('ubicación')||q.includes('ubicacion')||q.includes('llegar')||q.includes('ruta')) r='En la sección Lugares, cada ficha tiene un mapa de Google Maps y el botón “Abrir ruta en Google Maps”. El mapa busca la comunidad registrada; revisa el punto exacto antes de salir.';
+  else if(q.includes('mariposa')||q.includes('monarca')) r='Puedes consultar la ficha “Mariposa Monarca Santa Teresa” en Lugares Turísticos. La temporada suele ser de noviembre a marzo; verifica las condiciones locales y respeta las indicaciones del santuario.';
+  else if(q.includes('plaza')) r='Busca “Plaza Principal de Villa de Allende” en Lugares Turísticos. Su ficha incluye descripción, mapa y acceso a la galería.';
+  else if(q.includes('chalmita')||q.includes('san ildefonso')) r='En Lugares Turísticos encontrarás “Chalmita de San Ildefonso”. Abre su ficha para ver la descripción y el mapa de la comunidad.';
+  else if(q.includes('salitre')||q.includes('valle escondido')) r='Busca “Valle escondido en Villa de Allende” en Lugares Turísticos. La ubicación se consulta con la comunidad registrada en la ficha.';
+  else if(q.includes('lugar')||q.includes('visitar')||q.includes('turismo')||q.includes('qué hay')||q.includes('que hay')) r='Puedes explorar Chalmita de San Ildefonso, la Plaza Principal, Mariposa Monarca Santa Teresa, Valle Escondido y La Charca. Entra en “Lugares” para ver las fichas y sus mapas.';
+  else if(q.includes('hola')||q.includes('buenas')) r='¡Hola! 🐆 Estoy aquí para orientarte. Puedes preguntarme por lugares turísticos, la mariposa monarca o cómo abrir las rutas en Google Maps.';
+  else r='Puedo orientarte sobre los lugares turísticos de Villa de Allende y sus mapas. Prueba preguntarme por “lugares turísticos”, “mariposa monarca”, “Plaza Principal” o “cómo llegar”.';
+  agregar(r,'mensaje-leo');
+ }
+ formulario.addEventListener('submit',e=>{e.preventDefault();const q=entrada.value.trim();if(!q)return;agregar(q,'mensaje-usuario');entrada.value='';responder(q);});
+ document.querySelectorAll('[data-pregunta]').forEach(b=>b.addEventListener('click',()=>{mostrar();const q=b.dataset.pregunta;agregar(b.textContent,'mensaje-usuario');responder(q==='lugares'?'lugares turísticos':q==='mapa'?'cómo usar el mapa':'mariposa monarca');}));
+})();
+</script>
+
+</body>
+</html>
